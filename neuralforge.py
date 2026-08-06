@@ -85,3 +85,45 @@ class ReLU:
     def forward(self, x):
         self.mask = x > 0
         return x * self.mask
+
+    def backward(self, dout):
+        return dout * self.mask
+
+    def step(self, *a, **k):
+        pass
+
+
+class Network:
+    """A stack of layers with a softmax + cross-entropy head."""
+
+    def __init__(self, layer_sizes):
+        self.layers = []
+        for i in range(len(layer_sizes) - 1):
+            self.layers.append(Dense(layer_sizes[i], layer_sizes[i + 1]))
+            if i < len(layer_sizes) - 2:
+                self.layers.append(ReLU())
+        self.t = 0
+
+    def forward(self, x):
+        for layer in self.layers:
+            x = layer.forward(x)
+        return x
+
+    @staticmethod
+    def softmax(logits):
+        z = logits - logits.max(axis=1, keepdims=True)
+        exp = np.exp(z)
+        return exp / exp.sum(axis=1, keepdims=True)
+
+    def loss_and_grad(self, logits, y_onehot):
+        probs = self.softmax(logits)
+        n = logits.shape[0]
+        # cross-entropy loss, clipped for numerical stability
+        loss = -np.sum(y_onehot * np.log(np.clip(probs, 1e-9, 1))) / n
+        # analytically derived gradient of softmax+cross-entropy combined
+        grad = (probs - y_onehot) / n
+        return loss, grad, probs
+
+    def backward(self, grad):
+        for layer in reversed(self.layers):
+            grad = layer.backward(grad)
