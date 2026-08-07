@@ -170,3 +170,50 @@ def make_spiral(n_per_class=120, n_classes=3, noise=0.22):
 PALETTE = np.array([
     [244, 63, 94], [34, 211, 238], [250, 204, 21], [168, 85, 247],
 ])
+
+
+def render_boundary(net, X, y, epoch, loss, grid_res=140, extent=1.35):
+    xs = np.linspace(-extent, extent, grid_res)
+    ys = np.linspace(-extent, extent, grid_res)
+    gx, gy = np.meshgrid(xs, ys)
+    grid = np.stack([gx.ravel(), gy.ravel()], axis=1)
+    probs = net.predict(grid)
+    cls = probs.argmax(axis=1).reshape(grid_res, grid_res)
+    conf = probs.max(axis=1).reshape(grid_res, grid_res)
+
+    bg = PALETTE[cls] * (0.35 + 0.5 * conf[..., None] / conf.max())
+    bg = np.clip(bg, 0, 255).astype(np.uint8)
+    img = Image.fromarray(bg).resize((480, 480), Image.NEAREST).convert("RGB")
+
+    from PIL import ImageDraw
+    draw = ImageDraw.Draw(img)
+    for (px, py), label in zip(X, y):
+        sx = (px + extent) / (2 * extent) * 480
+        sy = (1 - (py + extent) / (2 * extent)) * 480
+        color = tuple((PALETTE[label] * 0.6).astype(int))
+        draw.ellipse([sx - 4, sy - 4, sx + 4, sy + 4], fill=tuple(PALETTE[label]), outline=color)
+
+    draw.text((10, 10), f"epoch {epoch}   loss {loss:.3f}", fill=(20, 20, 30))
+    return img
+
+
+def run_spiral(epochs, out_prefix, lr=0.02):
+    X, y = make_spiral()
+    y_oh = one_hot(y, 3)
+    net = Network([2, 64, 64, 3])
+
+    frames = []
+    snap_every = max(1, epochs // 60)
+
+    for epoch in range(1, epochs + 1):
+        loss, acc = train_batch(net, X, y_oh, lr)
+        if epoch % snap_every == 0 or epoch == 1:
+            frames.append(render_boundary(net, X, y, epoch, loss))
+            print(f"  epoch {epoch}/{epochs}  loss {loss:.4f}  acc {acc:.3f}", end="\r")
+    print()
+
+    gif_path = f"{out_prefix}.gif"
+    png_path = f"{out_prefix}.png"
+    frames[-1].save(png_path)
+    frames[0].save(gif_path, save_all=True, append_images=frames[1:], duration=70, loop=0)
+    return gif_path, png_path
