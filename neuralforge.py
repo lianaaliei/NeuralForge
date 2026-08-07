@@ -261,3 +261,47 @@ def run_digits(epochs, out_prefix, lr=0.01, batch_size=32):
         ax.tick_params(colors="white")
         for s in ax.spines.values():
             s.set_color("#333a4d")
+
+    ax = axes[0, 0]
+    ax.plot(history_loss, color="#22D3EE")
+    ax.set_title("Training Loss", color="white")
+    ax.set_xlabel("Epoch", color="white")
+
+    ax = axes[0, 1]
+    ax.plot(history_test_acc, color="#FACC15")
+    ax.set_title(f"Test Accuracy (final: {history_test_acc[-1]*100:.1f}%)", color="white")
+    ax.set_xlabel("Epoch", color="white")
+    ax.set_ylim(0, 1.02)
+
+    # confusion matrix
+    preds = net.predict(X_test).argmax(axis=1)
+    conf_mat = np.zeros((10, 10), dtype=int)
+    for t, p in zip(y_test, preds):
+        conf_mat[t, p] += 1
+    ax = axes[1, 0]
+    im = ax.imshow(conf_mat, cmap="mako" if False else "viridis")
+    ax.set_title("Confusion Matrix", color="white")
+    ax.set_xlabel("Predicted", color="white")
+    ax.set_ylabel("Actual", color="white")
+    ax.set_xticks(range(10))
+    ax.set_yticks(range(10))
+
+    # sample predictions grid
+    ax = axes[1, 1]
+    ax.axis("off")
+    ax.set_title("Sample Predictions (green=correct, red=wrong)", color="white", fontsize=10)
+    n_show = 25
+    show_idx = rng.choice(len(X_test), n_show, replace=False)
+    grid_img = np.ones((5 * 10, 5 * 10)) * 1.0
+    for gi, i in enumerate(show_idx):
+        r, c = gi // 5, gi % 5
+        digit_img = X_test[i].reshape(8, 8)
+        grid_img[r * 10:r * 10 + 8, c * 10:c * 10 + 8] = digit_img
+    ax.imshow(grid_img, cmap="gray")
+    for gi, i in enumerate(show_idx):
+        r, c = gi // 5, gi % 5
+        pred = preds[i]
+        correct = pred == y_test[i]
+        color = "#4ADE80" if correct else "#F87171"
+        ax.text(c * 10 + 4, r * 10 - 0.5, str(pred), color=color, fontsize=9,
+                ha="center", va="bottom", fontweight="bold")
