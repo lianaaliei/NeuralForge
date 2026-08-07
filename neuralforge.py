@@ -217,3 +217,47 @@ def run_spiral(epochs, out_prefix, lr=0.02):
     frames[-1].save(png_path)
     frames[0].save(gif_path, save_all=True, append_images=frames[1:], duration=70, loop=0)
     return gif_path, png_path
+
+
+# ---------------------------------------------------------------------------
+# Demo 2: real handwritten digit classification
+# ---------------------------------------------------------------------------
+def run_digits(epochs, out_prefix, lr=0.01, batch_size=32):
+    from sklearn.datasets import load_digits
+    data = load_digits()
+    X = data.data / 16.0  # pixel values 0-16 -> normalize to 0-1
+    y = data.target
+    n = len(X)
+
+    idx = rng.permutation(n)
+    split = int(n * 0.85)
+    train_idx, test_idx = idx[:split], idx[split:]
+    X_train, y_train = X[train_idx], y[train_idx]
+    X_test, y_test = X[test_idx], y[test_idx]
+    y_train_oh = one_hot(y_train, 10)
+
+    net = Network([64, 48, 10])
+
+    history_loss, history_test_acc = [], []
+    for epoch in range(1, epochs + 1):
+        perm = rng.permutation(len(X_train))
+        epoch_losses = []
+        for i in range(0, len(perm), batch_size):
+            bidx = perm[i:i + batch_size]
+            loss, _ = train_batch(net, X_train[bidx], y_train_oh[bidx], lr)
+            epoch_losses.append(loss)
+        test_probs = net.predict(X_test)
+        test_acc = (test_probs.argmax(axis=1) == y_test).mean()
+        history_loss.append(np.mean(epoch_losses))
+        history_test_acc.append(test_acc)
+        if epoch % 10 == 0 or epoch == 1:
+            print(f"  epoch {epoch}/{epochs}  loss {history_loss[-1]:.4f}  test_acc {test_acc:.3f}")
+
+    # ---- figures ----
+    fig, axes = plt.subplots(2, 2, figsize=(11, 9))
+    fig.patch.set_facecolor("#0B0F19")
+    for ax in axes.flat:
+        ax.set_facecolor("#131a2b")
+        ax.tick_params(colors="white")
+        for s in ax.spines.values():
+            s.set_color("#333a4d")
