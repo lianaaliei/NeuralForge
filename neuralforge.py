@@ -127,3 +127,46 @@ class Network:
     def backward(self, grad):
         for layer in reversed(self.layers):
             grad = layer.backward(grad)
+
+    def update(self, lr):
+        self.t += 1
+        for layer in self.layers:
+            layer.step(lr, self.t)
+
+    def predict(self, x):
+        return self.softmax(self.forward(x))
+
+
+def one_hot(y, n_classes):
+    oh = np.zeros((len(y), n_classes))
+    oh[np.arange(len(y)), y] = 1
+    return oh
+
+
+def train_batch(net, X, y_onehot, lr):
+    logits = net.forward(X)
+    loss, grad, probs = net.loss_and_grad(logits, y_onehot)
+    net.backward(grad)
+    net.update(lr)
+    acc = (probs.argmax(axis=1) == y_onehot.argmax(axis=1)).mean()
+    return loss, acc
+
+
+# ---------------------------------------------------------------------------
+# Demo 1: 2D spiral — animated decision boundary learning
+# ---------------------------------------------------------------------------
+def make_spiral(n_per_class=120, n_classes=3, noise=0.22):
+    X = np.zeros((n_per_class * n_classes, 2))
+    y = np.zeros(n_per_class * n_classes, dtype=int)
+    for c in range(n_classes):
+        ix = range(n_per_class * c, n_per_class * (c + 1))
+        r = np.linspace(0.05, 1, n_per_class)
+        t = np.linspace(c * 4.2, (c + 1) * 4.2, n_per_class) + rng.normal(0, noise, n_per_class)
+        X[ix] = np.c_[r * np.sin(t), r * np.cos(t)]
+        y[ix] = c
+    return X, y
+
+
+PALETTE = np.array([
+    [244, 63, 94], [34, 211, 238], [250, 204, 21], [168, 85, 247],
+])
