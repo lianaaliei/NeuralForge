@@ -305,3 +305,38 @@ def run_digits(epochs, out_prefix, lr=0.01, batch_size=32):
         color = "#4ADE80" if correct else "#F87171"
         ax.text(c * 10 + 4, r * 10 - 0.5, str(pred), color=color, fontsize=9,
                 ha="center", va="bottom", fontweight="bold")
+
+    fig.suptitle("NeuralForge — Handwritten Digit Recognition (from scratch)", color="white", fontsize=14)
+    fig.tight_layout()
+    out_path = f"{out_prefix}.png"
+    fig.savefig(out_path, dpi=130, facecolor="#0B0F19")
+    plt.close(fig)
+    return out_path, history_test_acc[-1]
+
+
+def main():
+    parser = argparse.ArgumentParser(description="NeuralForge — a from-scratch deep learning framework")
+    sub = parser.add_subparsers(dest="mode", required=True)
+
+    p1 = sub.add_parser("spiral", help="2D spiral classification with animated decision boundary")
+    p1.add_argument("--epochs", type=int, default=400)
+    p1.add_argument("--out", default="spiral_learning")
+
+    p2 = sub.add_parser("digits", help="Real handwritten digit classification")
+    p2.add_argument("--epochs", type=int, default=300)
+    p2.add_argument("--out", default="digits_run")
+
+    args = parser.parse_args()
+
+    if args.mode == "spiral":
+        print("Training on 2D spiral data, rendering decision-boundary evolution...")
+        gif, png = run_spiral(args.epochs, args.out)
+        print(f"Saved {gif} and {png}")
+    elif args.mode == "digits":
+        print("Training on real handwritten digits (sklearn 8x8 dataset)...")
+        png, acc = run_digits(args.epochs, args.out)
+        print(f"Saved {png} — final test accuracy {acc*100:.1f}%")
+
+
+if __name__ == "__main__":
+    main()
