@@ -306,7 +306,7 @@ def run_digits(epochs, out_prefix, lr=0.01, batch_size=32):
         ax.text(c * 10 + 4, r * 10 - 0.5, str(pred), color=color, fontsize=9,
                 ha="center", va="bottom", fontweight="bold")
 
-    fig.suptitle("NeuralForge — Handwritten Digit Recognition (from scratch)", color="white", fontsize=14)
+    fig.suptitle("NeuralForge · Handwritten Digit Recognition (from scratch)", color="white", fontsize=14)
     fig.tight_layout()
     out_path = f"{out_prefix}.png"
     fig.savefig(out_path, dpi=130, facecolor="#0B0F19")
@@ -315,7 +315,7 @@ def run_digits(epochs, out_prefix, lr=0.01, batch_size=32):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="NeuralForge — a from-scratch deep learning framework")
+    parser = argparse.ArgumentParser(description="NeuralForge · a from-scratch deep learning framework")
     sub = parser.add_subparsers(dest="mode", required=True)
 
     p1 = sub.add_parser("spiral", help="2D spiral classification with animated decision boundary")
@@ -335,7 +335,7 @@ def main():
     elif args.mode == "digits":
         print("Training on real handwritten digits (sklearn 8x8 dataset)...")
         png, acc = run_digits(args.epochs, args.out)
-        print(f"Saved {png} — final test accuracy {acc*100:.1f}%")
+        print(f"Saved {png}, final test accuracy {acc*100:.1f}%")
 
 
 if __name__ == "__main__":
