@@ -12,17 +12,17 @@ way backpropagation actually works under the hood:
   - Softmax + categorical cross-entropy, combined with the clean
     dL/dz = (probs - one_hot) gradient you get from deriving it analytically
   - The Adam optimizer, implemented from its original paper's update rule
-    (biased moment estimates, bias correction, the works) — not
+    (biased moment estimates, bias correction, the works), not
     `torch.optim.Adam`
   - Mini-batch gradient descent training loop
 
 Two demonstrations included:
-  1. A 2D spiral classification problem — the network's decision boundary
+  1. A 2D spiral classification problem: the network's decision boundary
      is rendered every few epochs into an animated GIF, so you can literally
      watch a neural network learn a nonlinear decision boundary from
      scratch, live.
   2. Real handwritten digit recognition (scikit-learn's 8x8 digits dataset,
-     1797 real handwritten digit images) — trained with the exact same
+     1797 real handwritten digit images): trained with the exact same
      from-scratch engine, no dataset-specific code path.
 
 Usage:
@@ -43,11 +43,11 @@ rng = np.random.default_rng(0)
 
 
 # ---------------------------------------------------------------------------
-# Layers — every forward/backward pass is hand-derived, not autodiff
+# Layers: every forward/backward pass is hand-derived, not autodiff
 # ---------------------------------------------------------------------------
 class Dense:
     def __init__(self, n_in, n_out):
-        # He initialization — good default for ReLU networks
+        # He initialization: good default for ReLU networks
         self.W = rng.normal(0, math.sqrt(2.0 / n_in), (n_in, n_out))
         self.b = np.zeros(n_out)
         self.x = None
@@ -153,7 +153,7 @@ def train_batch(net, X, y_onehot, lr):
 
 
 # ---------------------------------------------------------------------------
-# Demo 1: 2D spiral — animated decision boundary learning
+# Demo 1: 2D spiral, animated decision boundary learning
 # ---------------------------------------------------------------------------
 def make_spiral(n_per_class=120, n_classes=3, noise=0.22):
     X = np.zeros((n_per_class * n_classes, 2))
